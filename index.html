@@ -96,28 +96,18 @@
         <span data-fr="DE 4 ANS" data-ar="من 4 سنين">DE 4 ANS</span>
         <span class="hero__title--stroke" data-fr="À XXL" data-ar="حتى XXL">À XXL</span>
       </h1>
-      <p class="hero__lead" data-fr="Le même maillot pour ton fils et pour toi. Glisse le curseur et regarde le kit passer de l'enfant à l'adulte." data-ar="نفس القميص لولدك وليك. حرّك المنزلق وشوف الكيت كيتبدل من الدرّي للكبير.">Le même maillot pour ton fils et pour toi. Glisse le curseur et regarde le kit passer de l'enfant à l'adulte.</p>
+            <p class="hero__lead" data-fr="Le même maillot pour ton fils et pour toi. Du 4 ans au XXL, floqué à ton nom." data-ar="نفس القميص لولدك وليك. من 4 سنين حتى XXL، مطبوع بسميتك.">Le même maillot pour ton fils et pour toi. Du 4 ans au XXL, floqué à ton nom.</p>
       <div class="hero__cta">
         <a class="btn btn--lime" href="#kits" data-fr="Découvrir la boutique" data-ar="شوف المتجر">Découvrir la boutique</a>
         <a class="link-arrow" href="#tailles" data-fr="Guide des tailles" data-ar="دليل المقاسات">Guide des tailles</a>
       </div>
+      <p class="hero__hint" data-fr="Clique sur un maillot : tu verras le modèle grandir de l'enfant à l'adulte." data-ar="كليكي على قميص: غادي تشوف الموديل كيكبر من الدرّي للكبير.">Clique sur un maillot : tu verras le modèle grandir de l'enfant à l'adulte.</p>
     </div>
 
     <div class="stage">
       <div class="stage__photos">
         <img class="stage__img stage__img--kid" src="https://i.postimg.cc/xCRNPQym/kid.webp" alt="Enfant en maillot KORA CLUB" width="640" height="800" fetchpriority="high">
         <img class="stage__img stage__img--man" id="manPhoto" src="https://i.postimg.cc/DZg4chds/man.webp" alt="Adulte en maillot KORA CLUB" width="640" height="800">
-      </div>
-      <div class="stage__control">
-        <div class="stage__readout" aria-live="polite">
-          <span class="stage__age" id="ageLabel">8 ans</span>
-          <span class="stage__size" id="sizeLabel">Taille 8 · 128 cm</span>
-        </div>
-        <label class="sr-only" for="ageRange" data-fr="Glisser pour changer d'âge et de taille" data-ar="حرّك لتغيير العمر والمقاس">Glisser pour changer d'âge et de taille</label>
-        <input class="range" id="ageRange" type="range" min="0" max="10" step="0.01" value="2" aria-valuemin="0" aria-valuemax="10" aria-valuenow="2">
-        <div class="range__ticks" aria-hidden="true">
-          <span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span><span>S</span><span>M</span><span>L</span><span>XL</span><span>XXL</span>
-        </div>
       </div>
       <p class="sticker sticker--stage" data-fr="Même kit" data-ar="نفس الكيت">Même kit</p>
     </div>
@@ -153,6 +143,7 @@
     </div>
   </section>
 
+  <!-- aperçu en direct du maillot floqué -->
   <section class="section preview" id="flocage">
     <div class="wrap preview__grid">
       <div class="preview__type">
@@ -197,6 +188,7 @@
     </div>
   </section>
 
+  <!-- guide des tailles + chercheur de taille -->
   <section class="section section--cream" id="tailles">
     <div class="wrap">
       <header class="sec-head">
@@ -214,7 +206,7 @@
             <span data-fr="Hauteur en cm" data-ar="الطول بالصنتيمتر">Hauteur en cm</span>
             <input id="finderCm" type="number" min="80" max="220" step="1" inputmode="numeric" placeholder="128">
           </label>
-          <div class="finder__out" aria-live="polite">
+          <div class="finder__out" id="finderOut" aria-live="polite">
             <span class="finder__label" data-fr="Résultat" data-ar="النتيجة">Résultat</span>
             <span class="finder__size" id="finderSize">—</span>
             <span class="finder__note" id="finderNote"></span>
@@ -225,6 +217,7 @@
     </div>
   </section>
 
+  <!-- avis clients -->
   <section class="section section--ink" id="avis">
     <div class="wrap">
       <header class="sec-head">
@@ -235,6 +228,7 @@
     </div>
   </section>
 
+  <!-- FAQ -->
   <section class="section" id="faq">
     <div class="wrap faq">
       <header class="sec-head">
@@ -245,6 +239,7 @@
     </div>
   </section>
 
+  <!-- contact + aperçu WhatsApp -->
   <section class="infos section--ink" id="contact">
     <div class="wrap infos__grid">
       <div>
@@ -273,7 +268,7 @@
       </div>
 
       <div class="wa">
-        <p class="wa__title">Aperçu du message reçu par la boutique</p>
+        <p class="wa__title" data-fr="Aperçu du message reçu par la boutique" data-ar="هادا هو الرسالة اللي كيتوصل بيها المتجر">Aperçu du message reçu par la boutique</p>
         <div class="wa__phone">
           <div class="wa__head">
             <span class="wa__avatar" aria-hidden="true"></span>
@@ -324,6 +319,39 @@
   </div>
 </footer>
 
+<!-- popup produit : modèles qui grandissent par âge -->
+<div class="pmodal" id="pmodal" hidden>
+  <div class="pmodal__backdrop" data-pmclose></div>
+  <div class="pmodal__panel" role="dialog" aria-modal="true" aria-labelledby="pmName">
+    <button class="pmodal__close" id="pmClose" type="button" aria-label="Fermer">×</button>
+    <div class="pmodal__visual">
+      <div class="pmodal__models" id="pmModels"></div>
+      <img class="pmodal__img" id="pmImg" src="" alt="" width="640" height="800">
+      <div class="pmodel" id="pmControl" hidden>
+        <div class="pmodel__readout" aria-live="polite">
+          <span class="pmodel__age" id="pmAge">10 ans</span>
+          <span class="pmodel__size" id="pmSize">Taille 10 · 140 cm</span>
+        </div>
+        <label class="sr-only" for="pmRange" data-fr="Glisser pour faire grandir le modèle" data-ar="حرّك لتكبير الموديل">Glisser pour faire grandir le modèle</label>
+        <input class="range" id="pmRange" type="range" min="0" max="4" step="0.01" value="1">
+        <div class="range__ticks" id="pmTicks" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="pmodal__info">
+      <h2 class="pmodal__name" id="pmName"></h2>
+      <p class="pmodal__meta" id="pmMeta"></p>
+      <p class="pmodal__price" id="pmPrice"></p>
+      <div class="pmodal__buy">
+        <label class="sr-only" for="pmSizeSel" data-fr="Taille" data-ar="المقاس">Taille</label>
+        <select id="pmSizeSel"></select>
+        <button class="btn btn--lime" id="pmAdd" type="button" data-fr="Commander" data-ar="طلب">Commander</button>
+      </div>
+      <p class="fineprint" id="pmNote"></p>
+    </div>
+  </div>
+</div>
+
+<!-- panier -->
 <div class="cart-overlay" id="cartOverlay" hidden></div>
 <aside class="cart" id="cart" aria-hidden="true" aria-label="Panier">
   <div class="cart__head">
@@ -338,6 +366,7 @@
   </div>
 </aside>
 
+<!-- bouton agence Web Lik -->
 <a class="agency" id="agencyBtn" href="#" target="_blank" rel="noopener">
   <span class="agency__dot" aria-hidden="true"></span>
   <span data-fr="Tu veux un site comme ça ?" data-ar="بغيتي موقع بحال هادا؟">Tu veux un site comme ça ?</span>
