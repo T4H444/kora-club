@@ -37,12 +37,19 @@
     kid: { fr: "enfant", ar: "درّي" },
     adult: { fr: "adulte", ar: "كبير" },
     dh: { fr: "DH", ar: "درهم" },
-    printName: { fr: "Nom du flocage", ar: "الإسم المطبوع" },
+    printName: { fr: "Nom du floquage", ar: "الإسم المطبوع" },
     printNum: { fr: "Numéro", ar: "الرقم" },
     printLabel: { fr: "Floquage", ar: "طباعة" },
+    look: { fr: "Voir les modèles", ar: "شوف الموديلات" },
+    note: { fr: "Paiement à la livraison partout au Maroc.", ar: "الخلاص عند التوصيل فجميع المدن." },
     needPrint: { fr: "Écris d'abord un nom ou un numéro.", ar: "كتب سميّة ولا رقم قبل." },
     finderAsk: { fr: "Entre une hauteur en cm (80 à 220).", ar: "دخّل الطول بالصنتيمتر (80 حتى 220)." },
-    finderFor: { fr: "pour", ar: "لـ" }
+    finderFor: { fr: "pour", ar: "لـ" },
+    finderKid: { fr: "Enfant", ar: "درّي" },
+    finderAdult: { fr: "Adulte", ar: "كبير" },
+    clear: { fr: "Vider le panier", ar: "خوّي السلة" },
+    goShop: { fr: "Voir la boutique", ar: "شوف المتجر" },
+    sample_order: { fr: "Maillot Domicile", ar: "قميص الملعب" }
   };
 
   /* ---------- liens config ---------- */
@@ -64,47 +71,7 @@
   }
   function dh(n) { return n + " " + t(UI.dh); }
 
-  /* =========================================================
-     CURSEUR ÂGE / TAILLE (héros)
-     ========================================================= */
-  var range = $("#ageRange");
-  var manPhoto = $("#manPhoto");
-  var ageLabel = $("#ageLabel");
-  var sizeLabel = $("#sizeLabel");
-
-  var stops = [
-    { fr: "4 ans", ar: "4 سنين", sizeFr: "Taille 4 · 104 cm", sizeAr: "المقاس 4 · 104 صم" },
-    { fr: "6 ans", ar: "6 سنين", sizeFr: "Taille 6 · 116 cm", sizeAr: "المقاس 6 · 116 صم" },
-    { fr: "8 ans", ar: "8 سنين", sizeFr: "Taille 8 · 128 cm", sizeAr: "المقاس 8 · 128 صم" },
-    { fr: "10 ans", ar: "10 سنين", sizeFr: "Taille 10 · 140 cm", sizeAr: "المقاس 10 · 140 صم" },
-    { fr: "12 ans", ar: "12 سنة", sizeFr: "Taille 12 · 152 cm", sizeAr: "المقاس 12 · 152 صم" },
-    { fr: "14 ans", ar: "14 سنة", sizeFr: "Taille 14 · 164 cm", sizeAr: "المقاس 14 · 164 صم" },
-    { fr: "Adulte", ar: "كبير", sizeFr: "Taille S · 168-174 cm", sizeAr: "المقاس S · 168-174 صم" },
-    { fr: "Adulte", ar: "كبير", sizeFr: "Taille M · 174-180 cm", sizeAr: "المقاس M · 174-180 صم" },
-    { fr: "Adulte", ar: "كبير", sizeFr: "Taille L · 180-186 cm", sizeAr: "المقاس L · 180-186 صم" },
-    { fr: "Adulte", ar: "كبير", sizeFr: "Taille XL · 186-192 cm", sizeAr: "المقاس XL · 186-192 صم" },
-    { fr: "Adulte", ar: "كبير", sizeFr: "Taille XXL · 192 cm +", sizeAr: "المقاس XXL · 192 صم +" }
-  ];
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-
-  function updateSlider() {
-    if (!range) return;
-    var v = parseFloat(range.value);
-    if (isNaN(v)) v = 0;
-    var tt = clamp((v - 5) / 1.8, 0, 1);
-    var idx = clamp(Math.round(v), 0, stops.length - 1);
-    var ar = lang === "ar";
-    var stop = stops[idx];
-    if (ageLabel) ageLabel.textContent = ar ? stop.ar : stop.fr;
-    if (sizeLabel) sizeLabel.textContent = ar ? stop.sizeAr : stop.sizeFr;
-    if (manPhoto) manPhoto.style.opacity = String(tt * tt * (3 - 2 * tt));
-    range.setAttribute("aria-valuenow", String(idx));
-    range.style.setProperty("--fill", clamp((v / (stops.length - 1)) * 100, 0, 100) + "%");
-    range.setAttribute("aria-valuetext", ar ? stop.ar + ", " + stop.sizeAr : stop.fr + ", " + stop.sizeFr);
-  }
-  if (range) {
-    range.addEventListener("input", updateSlider);
-  }
 
   /* =========================================================
      BOUTIQUE
@@ -123,7 +90,7 @@
 
   function priceHtml(p) {
     if (p.priceKid) {
-      return p.price + " <small>" + t(UI.dh) + "</small> <span>" + t(UI.adult) + "</span> · " +
+      return         p.price + " <small>" + t(UI.dh) + "</small> <span>" + t(UI.adult) + "</span> · " +
         p.priceKid + " <small>" + t(UI.dh) + "</small> <span>" + t(UI.kid) + "</span>";
     }
     return p.price + " <small>" + t(UI.dh) + "</small>";
@@ -133,13 +100,14 @@
     if (!grid) return;
     grid.innerHTML = CFG.products.map(function (p) {
       var opts = sizeOptions(p).map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + "</option>"; }).join("");
-      var isKidOnly = (p.kind || "adult") === "kid";
+      var kind = p.kind || "adult";
+      var isKidOnly = kind === "kid";
       var sizeLabelTxt = isKidOnly ? t(UI.size) + " (" + t(UI.kid) + ")" : t(UI.size);
       var tag = p.tag ? '<span class="tag tag--lime">' + esc(t(p.tag)) + "</span>" : "";
-      var hidden = currentCat !== "all" && (p.cats || []).indexOf(currentCat) === -1 ? " hidden" : "";
+      var look = p.hasModels ? '<span class="product__look">' + esc(t(UI.look)) + "</span>" : "";
       return (
-        '<article class="product' + (p.wide ? " product--wide" : "") + '" data-id="' + esc(p.id) + '" data-cat="' + esc((p.cats || []).join(" ")) + '"' + hidden + ">" +
-          '<div class="product__img' + (p.ball ? " product__img--ball" : "") + '"><img src="' + esc(p.img) + '" alt="' + esc(t(p.name)) + '" loading="lazy" width="800" height="800">' + tag + "</div>" +
+        '<article class="product' + (p.wide ? " product--wide" : "") + '" data-id="' + esc(p.id) + '" data-cat="' + esc((p.cats || []).join(" ")) + '" tabindex="0" role="button" aria-label="' + esc(t(p.name) + " — " + t(UI.look)) + '"' + (currentCat !== "all" && (p.cats || []).indexOf(currentCat) === -1 ? " hidden" : "") + ">" +
+          '<div class="product__img' + (p.ball ? " product__img--ball" : "") + '"><img src="' + esc(p.img) + '" alt="' + esc(t(p.name)) + '" loading="lazy" width="800" height="800">' + tag + look + "</div>" +
           "<h3>" + esc(t(p.name)) + "</h3>" +
           '<p class="product__meta">' + esc(t(p.meta)) + "</p>" +
           '<p class="product__price">' + priceHtml(p) + "</p>" +
@@ -165,12 +133,140 @@
   if (grid) {
     grid.addEventListener("click", function (e) {
       var btn = e.target.closest("[data-add]");
-      if (!btn) return;
-      var id = btn.getAttribute("data-add");
-      var sel = grid.querySelector('select[data-size="' + id + '"]');
-      addToCart(id, sel ? sel.value : "");
+      if (btn) {
+        var id = btn.getAttribute("data-add");
+        var sel = grid.querySelector('select[data-size="' + id + '"]');
+        addToCart(id, sel ? sel.value : "");
+        return;
+      }
+      // clic sur la carte (hors select et bouton) : ouvre le popup produit
+      if (e.target.closest("select, option")) return;
+      var card = e.target.closest(".product");
+      if (card) openProduct(card.getAttribute("data-id"));
+    });
+    grid.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var card = e.target.closest(".product");
+      if (!card || e.target.closest("select, button")) return;
+      e.preventDefault();
+      openProduct(card.getAttribute("data-id"));
     });
   }
+
+  /* =========================================================
+     POPUP PRODUIT + MODÈLES QUI GRANDISSENT
+     ========================================================= */
+  var pmodal = $("#pmodal"), pmClose = $("#pmClose");
+  var pmModels = $("#pmModels"), pmImg = $("#pmImg"), pmControl = $("#pmControl");
+  var pmRange = $("#pmRange"), pmTicks = $("#pmTicks"), pmAge = $("#pmAge"), pmSize = $("#pmSize");
+  var pmName = $("#pmName"), pmMeta = $("#pmMeta"), pmPrice = $("#pmPrice");
+  var pmSizeSel = $("#pmSizeSel"), pmAdd = $("#pmAdd"), pmNote = $("#pmNote");
+  var pmProduct = null;
+  var pmModelImgs = [];
+
+  function pmIsOpen() { return pmodal && !pmodal.hidden; }
+
+  function pmPrice() {
+    if (!pmProduct) return "";
+    var size = pmSizeSel ? pmSizeSel.value : "";
+    if (pmProduct.priceKid) {
+      var kid = isKid(size);
+      return (kid ? pmProduct.priceKid : pmProduct.price) + " " + t(UI.dh) + " <span>" + t(kid ? UI.kid : UI.adult) + "</span>";
+    }
+    return pmProduct.price + " " + t(UI.dh);
+  }
+
+  // Affiche les modèles selon la position du curseur (fondu entre deux âges)
+  function updateModelSlider() {
+    var list = CFG.models || [];
+    if (!list.length || !pmRange) return;
+    var v = parseFloat(pmRange.value);
+    if (isNaN(v)) v = 0;
+    pmModelImgs.forEach(function (img, i) {
+      var o = clamp(1 - Math.abs(v - i), 0, 1);
+      img.style.opacity = String(o);
+    });
+    var idx = clamp(Math.round(v), 0, list.length - 1);
+    var ar = lang === "ar";
+    var m = list[idx];
+    if (pmAge) pmAge.textContent = ar ? m.age.ar : m.age.fr;
+    if (pmSize) pmSize.textContent = (ar ? "المقاس " : "Taille ") + m.size + " · " + m.cm;
+    pmRange.style.setProperty("--fill", clamp((v / (list.length - 1)) * 100, 0, 100) + "%");
+    pmRange.setAttribute("aria-valuetext", (ar ? m.age.ar : m.age.fr) + ", " + m.cm);
+    // propose la taille du modèle affiché
+    if (pmSizeSel && pmSizeSel.querySelector('option[value="' + m.size + '"]')) {
+      pmSizeSel.value = m.size;
+      if (pmPrice) pmPrice.innerHTML = pmPrice();
+    }
+  }
+
+  function renderPmSlider() {
+    if (!pmModels || !pmRange) return;
+    var list = CFG.models || [];
+    pmModels.innerHTML = list.map(function (m) {
+      return '<img class="pmodal__model" src="' + esc(m.img) + '" alt="" width="640" height="800">';
+    }).join("");
+    pmModelImgs = $$(".pmodal__model", pmModels);
+    pmRange.min = "0";
+    pmRange.max = String(Math.max(0, list.length - 1));
+    if (pmTicks) {
+      pmTicks.innerHTML = list.map(function (m) {
+        return "<span>" + (m.size === "6" || m.size === "10" || m.size === "12" ? m.size : "+") + "</span>";
+      }).join("");
+    }
+  }
+
+  function openProduct(id) {
+    var p = findProduct(id);
+    if (!p || !pmodal) return;
+    pmProduct = p;
+    if (pmName) pmName.textContent = t(p.name);
+    if (pmMeta) pmMeta.textContent = t(p.meta);
+    if (pmSizeSel) {
+      pmSizeSel.innerHTML = sizeOptions(p).map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + "</option>"; }).join("");
+    }
+    var withModels = !!p.hasModels && (CFG.models || []).length > 0;
+    if (pmImg) {
+      pmImg.hidden = withModels;
+      pmImg.src = withModels ? "" : p.img;
+      pmImg.alt = t(p.name);
+      pmImg.className = "pmodal__img" + (p.ball ? " pmodal__img--ball" : "");
+    }
+    if (pmModels) pmModels.hidden = !withModels;
+    if (pmControl) pmControl.hidden = !withModels;
+    if (withModels) {
+      renderPmSlider();
+      if (pmRange) pmRange.value = "1";
+      updateModelSlider();
+    }
+    if (pmPrice) pmPrice.innerHTML = pmPrice();
+    if (pmNote) {
+      pmNote.textContent = p.canPrint ? t(CFG.printing.text) : t(UI.note);
+    }
+    pmodal.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (pmClose) pmClose.focus();
+  }
+
+  function closeProduct() {
+    if (!pmIsOpen()) return;
+    pmodal.hidden = true;
+    pmProduct = null;
+    document.body.style.overflow = "";
+  }
+
+  if (pmRange) pmRange.addEventListener("input", updateModelSlider);
+  if (pmClose) pmClose.addEventListener("click", closeProduct);
+  if (pmodal) pmodal.addEventListener("click", function (e) {
+    if (e.target.closest("[data-pmclose]")) closeProduct();
+  });
+  if (pmSizeSel) pmSizeSel.addEventListener("change", function () { if (pmPrice) pmPrice.innerHTML = pmPrice(); });
+  if (pmAdd) pmAdd.addEventListener("click", function () {
+    if (!pmProduct) return;
+    addToCart(pmProduct.id, pmSizeSel ? pmSizeSel.value : "");
+    closeProduct();
+    openCart();
+  });
   $$(".tab").forEach(function (b) {
     b.addEventListener("click", function () { applyFilter(b.getAttribute("data-cat")); });
   });
@@ -182,7 +278,10 @@
   var pvNameText = $("#pvNameText"), pvNumText = $("#pvNumText"), pvBrand = $("#pvBrand");
 
   function cleanName(v) { return String(v || "").toUpperCase().replace(/[^A-Z0-9 .\-]/g, "").slice(0, CFG.printing.maxName || 10); }
-  function cleanNum(v) { return String(v || "").replace(/[^0-9]/g, "").slice(0, 2); }
+  function cleanNum(v) {
+    var n = String(v || "").replace(/[^0-9]/g, "").slice(0, 2);
+    return n;
+  }
   function updatePreview() {
     if (!pvNameText) return;
     var name = cleanName(pvName && pvName.value);
@@ -226,16 +325,16 @@
 
   var finderCm = $("#finderCm"), finderSize = $("#finderSize"), finderNote = $("#finderNote");
   function runFinder() {
-    if (!finderCm || !finderSize) return;
+    if (!finderCm) return;
     var v = parseFloat(finderCm.value);
     if (isNaN(v) || v < 80 || v > 220) {
       finderSize.textContent = "—";
-      if (finderNote) finderNote.textContent = finderCm.value === "" ? "" : t(UI.finderAsk);
+      finderNote.textContent = finderCm.value === "" ? "" : t(UI.finderAsk);
       return;
     }
     var row = CFG.sizeFinder.filter(function (r) { return v <= r.max; })[0] || CFG.sizeFinder[CFG.sizeFinder.length - 1];
     finderSize.textContent = row.size;
-    if (finderNote) finderNote.textContent = t(UI.finderFor) + " " + v + " cm · " + t(row.label);
+    finderNote.textContent = t(UI.finderFor) + " " + v + " cm · " + t(row.label);
   }
   if (finderCm) finderCm.addEventListener("input", runFinder);
 
@@ -307,8 +406,7 @@
   }
   function lineSize(it) {
     if (it.id === "__print__") return "";
-    var p = findProduct(it.id);
-    if (!p || p.kind === "one" || !it.size) return "";
+    if (!it.size || (findProduct(it.id) && findProduct(it.id).kind === "one")) return "";
     return t(UI.size) + " " + it.size;
   }
   function lineImg(it) {
@@ -395,7 +493,9 @@
   if (cartClose) cartClose.addEventListener("click", closeCart);
   if (overlay) overlay.addEventListener("click", closeCart);
   if (cartClear) cartClear.addEventListener("click", function () { cart = []; saveCart(); renderCart(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCart(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeCart(); if (typeof closeProduct === "function") closeProduct(); }
+  });
 
   /* =========================================================
      MESSAGE WHATSAPP
@@ -404,6 +504,7 @@
     var list = cart;
     var total = cartTotal();
     if (sample || !list.length) {
+      // message d'exemple quand le panier est vide
       var p = CFG.products[0];
       list = [{ id: p.id, size: "M", qty: 1 }];
       total = priceFor(p, "M");
@@ -487,9 +588,17 @@
       langBtn.setAttribute("aria-label", ar ? "Passer en français" : "التحويل إلى العربية");
     }
     try { localStorage.setItem(STORAGE_LANG, lang); } catch (e) {}
+    // re-rendu de tout ce qui vient de settings.js
     renderProducts(); applyFilter(currentCat);
     updatePreview(); renderSizeTable(); runFinder(); renderReviews(); renderFaq();
-    renderCart(); applyConfig(); updateSlider();
+    renderCart(); applyConfig();
+    // popup produit ouvert : on rafraîchit les textes sans perdre la position du curseur
+    if (pmIsOpen() && pmProduct) {
+      var openId = pmProduct.id;
+      var v = pmRange ? parseFloat(pmRange.value) : 0;
+      openProduct(openId);
+      if (pmRange && !isNaN(v)) { pmRange.value = String(v); updateModelSlider(); }
+    }
     var wa_title = $(".wa__title");
     if (wa_title) wa_title.textContent = ar ? "هادا هو الرسالة اللي كيتوصل بيها المتجر" : "Aperçu du message reçu par la boutique";
     var bubble = $(".wa__bubble");
