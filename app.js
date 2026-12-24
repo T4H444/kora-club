@@ -37,7 +37,7 @@
     kid: { fr: "enfant", ar: "درّي" },
     adult: { fr: "adulte", ar: "كبير" },
     dh: { fr: "DH", ar: "درهم" },
-    printName: { fr: "Nom du floquage", ar: "الإسم المطبوع" },
+    printName: { fr: "Nom du flocage", ar: "الإسم المطبوع" },
     printNum: { fr: "Numéro", ar: "الرقم" },
     printLabel: { fr: "Floquage", ar: "طباعة" },
     look: { fr: "Voir les modèles", ar: "شوف الموديلات" },
@@ -166,7 +166,7 @@
 
   function pmIsOpen() { return pmodal && !pmodal.hidden; }
 
-  function pmPrice() {
+  function pmPriceHtml() {
     if (!pmProduct) return "";
     var size = pmSizeSel ? pmSizeSel.value : "";
     if (pmProduct.priceKid) {
@@ -196,7 +196,7 @@
     // propose la taille du modèle affiché
     if (pmSizeSel && pmSizeSel.querySelector('option[value="' + m.size + '"]')) {
       pmSizeSel.value = m.size;
-      if (pmPrice) pmPrice.innerHTML = pmPrice();
+      if (pmPrice) pmPrice.innerHTML = pmPriceHtml();
     }
   }
 
@@ -239,7 +239,7 @@
       if (pmRange) pmRange.value = "1";
       updateModelSlider();
     }
-    if (pmPrice) pmPrice.innerHTML = pmPrice();
+    if (pmPrice) pmPrice.innerHTML = pmPriceHtml();
     if (pmNote) {
       pmNote.textContent = p.canPrint ? t(CFG.printing.text) : t(UI.note);
     }
@@ -260,7 +260,7 @@
   if (pmodal) pmodal.addEventListener("click", function (e) {
     if (e.target.closest("[data-pmclose]")) closeProduct();
   });
-  if (pmSizeSel) pmSizeSel.addEventListener("change", function () { if (pmPrice) pmPrice.innerHTML = pmPrice(); });
+  if (pmSizeSel) pmSizeSel.addEventListener("change", function () { if (pmPrice) pmPrice.innerHTML = pmPriceHtml(); });
   if (pmAdd) pmAdd.addEventListener("click", function () {
     if (!pmProduct) return;
     addToCart(pmProduct.id, pmSizeSel ? pmSizeSel.value : "");
