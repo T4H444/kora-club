@@ -29,8 +29,8 @@ window.KORA_CONFIG = {
   /* numéros : format local pour l'affichage, format international pour wa.me */
   contact: {
     whatsappLocal: "06 00 00 00 00",
-    whatsappIntl: "212600000000",
-    agencyIntl: "212619529213",
+    whatsappIntl: "212600000000",        // numéro de DÉMONSTRATION du client
+    agencyIntl: "212619529213",           // numéro WhatsApp de Web Lik (bouton agence)
     agencyLabel: { fr: "Tu veux un site comme ça ?", ar: "بغيتي موقع بحال هادا؟" }
   },
 
@@ -49,20 +49,24 @@ window.KORA_CONFIG = {
     one: ["5"]
   },
 
+  /* produits de la boutique
+     price = prix adulte / prix unique, priceKid = prix enfant (optionnel)
+     kind : kid | adult | both | shoes | one   (quelles tailles afficher)
+     hasModels: true -> le popup montre les modèles et le curseur d'âge */
   products: [
     {
       id: "jersey-home",
       name: { fr: "Maillot Domicile", ar: "قميص الملعب" },
       meta: { fr: "Vert citron, enfant 4-14 ans et adulte S-XXL", ar: "أصفر ليموني، درّي 4-14 سنة وكبير S-XXL" },
       price: 199, priceKid: 149, kind: "both", cats: ["jerseys"], tag: { fr: "Nouveau", ar: "جديد" },
-      img: "https://i.postimg.cc/k4cRyCFW/jersey-home.webp", canPrint: true
+      img: "https://i.postimg.cc/k4cRyCFW/jersey-home.webp", canPrint: true, hasModels: true
     },
     {
       id: "jersey-away",
       name: { fr: "Maillot Extérieur", ar: "قميص خارج الملعب" },
       meta: { fr: "Blanc, enfant 4-14 ans et adulte S-XXL", ar: "أبيض، درّي 4-14 سنة وكبير S-XXL" },
       price: 199, priceKid: 149, kind: "both", cats: ["jerseys"],
-      img: "https://i.postimg.cc/9MpwB2tG/jersey-away.webp", canPrint: true
+      img: "https://i.postimg.cc/9MpwB2tG/jersey-away.webp", canPrint: true, hasModels: true
     },
     {
       id: "kids-set",
@@ -99,6 +103,16 @@ window.KORA_CONFIG = {
       price: 129, kind: "one", cats: ["acc"], wide: true, ball: true,
       img: "https://i.postimg.cc/qRL6GrXw/ball.png"
     }
+  ],
+
+  /* modèles par âge : affichés quand on clique sur un maillot.
+     Le curseur du popup fait grandir le modèle de l'enfant à l'adulte. */
+  models: [
+    { age: { fr: "6 ans", ar: "6 سنين" }, size: "6", cm: "116 cm", img: "https://i.postimg.cc/SNT9YmDQ/model-06.webp" },
+    { age: { fr: "10 ans", ar: "10 سنين" }, size: "10", cm: "140 cm", img: "https://i.postimg.cc/xCRNPQym/kid.webp" },
+    { age: { fr: "12 ans", ar: "12 سنة" }, size: "12", cm: "152 cm", img: "https://i.postimg.cc/rmN0VTDV/model-12.webp" },
+    { age: { fr: "18 ans", ar: "18 سنة" }, size: "M", cm: "174-180 cm", img: "https://i.postimg.cc/vTP4nvLG/model-18.webp" },
+    { age: { fr: "Adulte", ar: "كبير" }, size: "L", cm: "180-186 cm", img: "https://i.postimg.cc/DZg4chds/man.webp" }
   ],
 
   /* floquage : nom + numéro dans le dos */
