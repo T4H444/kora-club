@@ -51,8 +51,7 @@ window.KORA_CONFIG = {
 
   /* produits de la boutique
      price = prix adulte / prix unique, priceKid = prix enfant (optionnel)
-     kind : kid | adult | both | shoes | one   (quelles tailles afficher)
-     hasModels: true -> le popup montre les modèles et le curseur d'âge */
+     kind : kid | adult | both | shoes | one   (quelles tailles afficher) */
   products: [
     {
       id: "jersey-home",
@@ -173,6 +172,10 @@ window.KORA_CONFIG = {
     {
       q: { fr: "Combien de temps pour un maillot floqué ?", ar: "شحال الوقت لطباعة الإسم على القميص؟" },
       a: { fr: "Le flocage se fait en 24 heures à Fès. Le nom et le numéro coûtent 30 DH de plus.", ar: "الطباعة كتدوز في 24 ساعة في فاس. الإسم والرقم بـ 30 درهم." }
+    },
+    {
+      q: { fr: "Pourquoi acheter ici plutôt qu'un maillot classique ?", ar: "علاش تشري هنا بدل قميص عادي؟" },
+      a: { fr: "Parce que le maillot est floqué à ton nom, du 4 ans au XXL, imprimé en 24 h à Fès, échangé gratuitement sous 7 jours et payé à la livraison. Un maillot classique, c'est le même pour tout le monde, sans nom.", ar: "حيت القميص مطبوع بسميتك، من 4 سنين حتى XXL، كيتطبع في 24 ساعة في فاس، التبديل مجاني في 7 أيام، والخلاص عند التوصيل. القميص العادي هو نفس القميص للجميع، بلا إسم." }
     }
   ],
 
