@@ -167,22 +167,82 @@
         </div>
       </div>
 
-      <div class="preview__stage" aria-hidden="true">
-        <svg class="shirt" viewBox="0 0 420 470">
+      <div class="preview__stage" style="background:radial-gradient(120% 90% at 50% 22%,#1d2310 0%,#0a0a0a 62%)" aria-hidden="true">
+        <svg class="shirt" viewBox="0 0 420 470" style="max-width:440px">
           <defs>
             <linearGradient id="shirtGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#d6ff5c"/>
-              <stop offset="55%" stop-color="#c8f53c"/>
-              <stop offset="100%" stop-color="#a8d42a"/>
+              <stop offset="0" stop-color="#e2ff78"/>
+              <stop offset=".42" stop-color="#cdf74a"/>
+              <stop offset=".8" stop-color="#b4e234"/>
+              <stop offset="1" stop-color="#9bcc26"/>
             </linearGradient>
+            <radialGradient id="lightGrad" cx=".5" cy=".28" r=".62">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".32"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="shadeGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset=".62" stop-color="#000000" stop-opacity="0"/>
+              <stop offset="1" stop-color="#000000" stop-opacity=".26"/>
+            </linearGradient>
+            <linearGradient id="foldGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#000000" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#000000" stop-opacity=".16"/>
+              <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="foldLight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#ffffff" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse">
+              <circle cx="1.5" cy="1.5" r=".9" fill="#0a0a0a" opacity=".09"/>
+            </pattern>
+            <filter id="printShadow" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="1.6" stdDeviation=".7" flood-color="#ffffff" flood-opacity=".55"/>
+            </filter>
+            <path id="shirtBody" d="M158 50 Q210 86 262 50 L336 72 Q372 84 396 156 L346 196 L316 170 L316 428 Q210 450 104 428 L104 170 L74 196 L24 156 Q48 84 84 72 Z"/>
+            <clipPath id="shirtClip"><use href="#shirtBody"/></clipPath>
+            <path id="pvArc" d="M98 198 Q210 162 322 198" fill="none"/>
           </defs>
-          <path d="M150 34 Q210 62 270 34 L348 64 L398 150 L338 190 L314 160 L314 432 Q210 452 106 432 L106 160 L82 190 L22 150 L72 64 Z" fill="url(#shirtGrad)" stroke="#0a0a0a" stroke-width="5" stroke-linejoin="round"/>
-          <path d="M150 34 Q210 62 270 34 L262 56 Q210 82 158 56 Z" fill="#0a0a0a"/>
-          <path d="M22 150 L82 190 L72 208 L14 170 Z" fill="#0a0a0a"/>
-          <path d="M398 150 L338 190 L348 208 L406 170 Z" fill="#0a0a0a"/>
-          <text id="pvBrand" x="210" y="98" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="15" letter-spacing="4" fill="#0a0a0a" opacity=".55">KORA CLUB</text>
-          <text id="pvNameText" x="210" y="160" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="40" letter-spacing="4" fill="#0a0a0a">KORA</text>
-          <text id="pvNumText" x="210" y="330" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="168" fill="#0a0a0a">10</text>
+
+          <!-- fond du maillot -->
+          <use href="#shirtBody" fill="url(#shirtGrad)"/>
+
+          <!-- textile : trame, lumière, plis, bandes, côtés -->
+          <g clip-path="url(#shirtClip)">
+            <rect x="0" y="0" width="420" height="470" fill="url(#mesh)"/>
+            <rect x="0" y="0" width="420" height="470" fill="url(#lightGrad)"/>
+            <path d="M128 292 Q150 356 136 432 L120 430 Q136 360 112 296 Z" fill="url(#foldGrad)"/>
+            <path d="M118 300 Q134 356 122 430 L132 430 Q144 356 130 298 Z" fill="url(#foldLight)"/>
+            <path d="M300 250 Q272 336 290 432 L308 430 Q294 344 314 254 Z" fill="url(#foldGrad)"/>
+            <path d="M312 256 Q288 336 302 430 L296 430 Q282 338 306 254 Z" fill="url(#foldLight)"/>
+            <path d="M176 250 Q200 262 232 250 L232 258 Q200 270 176 258 Z" fill="#000000" opacity=".07"/>
+            <path d="M150 58 Q120 66 92 82 L101 93 Q128 77 157 69 Z" fill="#0a0a0a"/>
+            <path d="M270 58 Q300 66 328 82 L319 93 Q292 77 263 69 Z" fill="#0a0a0a"/>
+            <path d="M104 170 L104 428 L117 430 L117 168 Z" fill="#000000" opacity=".09"/>
+            <path d="M316 170 L316 428 L303 430 L303 168 Z" fill="#000000" opacity=".09"/>
+            <rect x="0" y="0" width="420" height="470" fill="url(#shadeGrad)"/>
+          </g>
+
+          <!-- poignets -->
+          <path d="M24 156 L74 196 L86 183 L36 140 Z" fill="#0a0a0a"/>
+          <path d="M396 156 L346 196 L334 183 L384 140 Z" fill="#0a0a0a"/>
+
+          <!-- col dos -->
+          <path d="M147 47 Q210 89 273 47 L267 29 Q210 67 153 29 Z" fill="#0a0a0a"/>
+          <path d="M153 39 Q210 76 267 39" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="1.4" stroke-dasharray="3 3"/>
+
+          <!-- contour -->
+          <use href="#shirtBody" fill="none" stroke="#0a0a0a" stroke-width="5" stroke-linejoin="round"/>
+
+          <!-- marque -->
+          <text id="pvBrand" x="210" y="114" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="15" letter-spacing="4" fill="#0a0a0a" opacity=".55">KORA CLUB</text>
+
+          <!-- nom bombé, comme sur les maillots -->
+          <text font-family="Anton, Impact, sans-serif" font-size="40" fill="#0a0a0a" filter="url(#printShadow)"><textPath id="pvNameText" href="#pvArc" startOffset="50%" text-anchor="middle" letter-spacing="3">KORA</textPath></text>
+
+          <!-- numéro -->
+          <text id="pvNumText" x="210" y="372" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="178" fill="#0a0a0a" filter="url(#printShadow)">10</text>
         </svg>
       </div>
     </div>
@@ -319,7 +379,7 @@
   </div>
 </footer>
 
-<!-- popup produit : modèles qui grandissent par âge -->
+<!-- panier -->
 <div class="pmodal" id="pmodal" hidden>
   <div class="pmodal__backdrop" data-pmclose></div>
   <div class="pmodal__panel" role="dialog" aria-modal="true" aria-labelledby="pmName">
@@ -351,7 +411,6 @@
   </div>
 </div>
 
-<!-- panier -->
 <div class="cart-overlay" id="cartOverlay" hidden></div>
 <aside class="cart" id="cart" aria-hidden="true" aria-label="Panier">
   <div class="cart__head">
