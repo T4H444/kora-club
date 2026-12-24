@@ -87,12 +87,12 @@ html[dir="ltr"] .hero__type{padding-inline-start:max(24px,calc((100vw - 1320px)/
 html[dir="rtl"] .hero__title{font-family:var(--font-ar);font-weight:900;line-height:1.1;text-transform:none}
 .hero__lead{max-width:44ch;font-size:clamp(16px,1.3vw,19px)}
 .hero__cta{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:8px}
-.hero__hint{margin:20px 0 0;font-size:13px;line-height:1.5;opacity:.75;max-width:42ch;border-inline-start:2px solid var(--lime);padding-inline-start:12px}
 .link-arrow{font-weight:700;font-size:14px;letter-spacing:.05em;border-bottom:2px solid var(--lime);padding-bottom:3px}
 
 .stage{position:relative;display:flex;flex-direction:column;min-width:0}
 .stage__photos{position:relative;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#191919;overflow:hidden}
 .stage__img{width:100%;height:100%;object-fit:cover;object-position:center top;aspect-ratio:4/5}
+.hero__hint{margin:20px 0 0;font-size:13px;line-height:1.5;opacity:.75;max-width:42ch;border-inline-start:2px solid var(--lime);padding-inline-start:12px}
 .range{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;margin:0}
 .range::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,var(--lime) 0%,var(--lime) var(--fill,20%),rgba(239,238,230,.25) var(--fill,20%),rgba(239,238,230,.25) 100%);border-radius:2px}
 .range::-moz-range-track{height:4px;background:rgba(239,238,230,.25);border-radius:2px}
@@ -253,6 +253,7 @@ html[dir="rtl"] .finder__title{font-family:var(--font-ar);font-weight:900;text-t
 .pmodal__models{position:relative;flex:1;min-height:300px;aspect-ratio:4/5;background:#191919}
 .pmodal__model{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0;transition:opacity .12s linear;will-change:opacity}
 .pmodal__img{width:100%;height:100%;aspect-ratio:4/5;object-fit:cover}
+.pmodal__img[hidden],.pmodal__models[hidden]{display:none}
 .pmodal__img--ball{object-fit:contain;padding:8%;background:var(--paper)}
 .pmodel{padding:14px 18px 18px;background:var(--ink-2);border-top:1px solid var(--line-dark)}
 .pmodel[hidden]{display:none}
