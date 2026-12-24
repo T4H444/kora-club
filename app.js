@@ -209,9 +209,10 @@
     pmModelImgs = $$(".pmodal__model", pmModels);
     pmRange.min = "0";
     pmRange.max = String(Math.max(0, list.length - 1));
+    // repères du curseur : une taille par modèle
     if (pmTicks) {
       pmTicks.innerHTML = list.map(function (m) {
-        return "<span>" + (m.size === "6" || m.size === "10" || m.size === "12" ? m.size : "+") + "</span>";
+        return "<span>" + m.size + "</span>";
       }).join("");
     }
   }
