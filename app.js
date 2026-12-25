@@ -1,5 +1,5 @@
 // KORA CLUB — logique du site de démonstration
-// Tout le contenu (produits, tailles, FAQ, avis, téléphone) vient de settings.js
+// Tout le contenu (produits, tailles, FAQ, téléphone) vient de settings.js
 (function () {
   "use strict";
 
@@ -7,11 +7,16 @@
   var html = document.documentElement;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var gsapLib = window.gsap || null;
+  var STLib = window.ScrollTrigger || null;
+  var ICO_ARROW = '<svg class="ico-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 
   /* ---------- langue ---------- */
   var STORAGE_LANG = "koraclub-lang";
   var lang = "fr";
   try { lang = localStorage.getItem(STORAGE_LANG) || "fr"; } catch (e) {}
+  if (lang !== "ar") lang = "fr";
   function t(o) { return o ? (o[lang] != null ? o[lang] : o.fr) : ""; }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -32,24 +37,21 @@
     added: { fr: "Ajouté au panier", ar: "تزاد للسلة" },
     empty: { fr: "Ton panier est vide. Choisis un article dans la boutique.", ar: "السلة خاوية. ختار شي حاجة من المتجر." },
     size: { fr: "Taille", ar: "المقاس" },
-    total: { fr: "Total", ar: "المجموع" },
-    remove: { fr: "Retirer", ar: "حيّد" },
     kid: { fr: "enfant", ar: "درّي" },
     adult: { fr: "adulte", ar: "كبير" },
     dh: { fr: "DH", ar: "درهم" },
-    printName: { fr: "Nom du flocage", ar: "الإسم المطبوع" },
-    printNum: { fr: "Numéro", ar: "الرقم" },
     printLabel: { fr: "Floquage", ar: "طباعة" },
     look: { fr: "Voir les modèles", ar: "شوف الموديلات" },
+    view: { fr: "Voir", ar: "شوف" },
     note: { fr: "Paiement à la livraison partout au Maroc.", ar: "الخلاص عند التوصيل فجميع المدن." },
     needPrint: { fr: "Écris d'abord un nom ou un numéro.", ar: "كتب سميّة ولا رقم قبل." },
     finderAsk: { fr: "Entre une hauteur en cm (80 à 220).", ar: "دخّل الطول بالصنتيمتر (80 حتى 220)." },
     finderFor: { fr: "pour", ar: "لـ" },
-    finderKid: { fr: "Enfant", ar: "درّي" },
-    finderAdult: { fr: "Adulte", ar: "كبير" },
-    clear: { fr: "Vider le panier", ar: "خوّي السلة" },
-    goShop: { fr: "Voir la boutique", ar: "شوف المتجر" },
-    sample_order: { fr: "Maillot Domicile", ar: "قميص الملعب" }
+    modelSize: { fr: "Taille", ar: "المقاس" },
+    langToFr: { fr: "Passer en français" },
+    langToAr: { ar: "التحويل إلى العربية" },
+    menuOpen: { fr: "Ouvrir le menu", ar: "فتح القائمة" },
+    menuClose: { fr: "Fermer le menu", ar: "إغلاق القائمة" }
   };
 
   /* ---------- liens config ---------- */
@@ -70,13 +72,31 @@
     return p.price;
   }
   function dh(n) { return n + " " + t(UI.dh); }
-
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* ---------- références DOM principales ---------- */
+  var grid = $("#grid");
+  var pmodal = $("#pmodal"), pmClose = $("#pmClose");
+  var pmPanel = pmodal ? pmodal.querySelector(".pmodal__panel") : null;
+  var pmBackdrop = pmodal ? pmodal.querySelector(".pmodal__backdrop") : null;
+  var pmModels = $("#pmModels"), pmImg = $("#pmImg"), pmControl = $("#pmControl");
+  var pmRange = $("#pmRange"), pmTicks = $("#pmTicks"), pmAge = $("#pmAge"), pmSize = $("#pmSize");
+  var pmName = $("#pmName"), pmMeta = $("#pmMeta"), pmPrice = $("#pmPrice");
+  var pmSizeSel = $("#pmSizeSel"), pmAdd = $("#pmAdd"), pmNote = $("#pmNote");
+  var pvName = $("#pvName"), pvNumber = $("#pvNumber");
+  var pvNameText = $("#pvNameText"), pvNumText = $("#pvNumText"), pvBrand = $("#pvBrand");
+  var pvAdd = $("#pvAdd");
+  var finderCm = $("#finderCm"), finderSize = $("#finderSize"), finderNote = $("#finderNote");
+  var cartEl = $("#cart"), overlay = $("#cartOverlay");
+  var cartBtn = $("#cartBtn"), cartClose = $("#cartClose"), cartClear = $("#cartClear");
+  var toastEl = $("#toast"), toastTimer = null;
+  var langBtn = $("#lang"), head = $("#siteHead");
+  var menuBtn = $("#menuBtn"), mobileNav = $("#mobileNav");
+  var metaDesc = $("#metaDesc");
 
   /* =========================================================
      BOUTIQUE
      ========================================================= */
-  var grid = $("#grid");
   var currentCat = "all";
 
   function sizeOptions(p) {
@@ -89,11 +109,11 @@
   }
 
   function priceHtml(p) {
+    var main = '<span class="price-main">' + p.price + " <small>" + t(UI.dh) + "</small></span>";
     if (p.priceKid) {
-      return         p.price + " <small>" + t(UI.dh) + "</small> <span>" + t(UI.adult) + "</span> · " +
-        p.priceKid + " <small>" + t(UI.dh) + "</small> <span>" + t(UI.kid) + "</span>";
+      return main + '<span class="price-kid">' + p.priceKid + " <small>" + t(UI.dh) + "</small> " + t(UI.kid) + "</span>";
     }
-    return p.price + " <small>" + t(UI.dh) + "</small>";
+    return main;
   }
 
   function renderProducts() {
@@ -101,20 +121,26 @@
     grid.innerHTML = CFG.products.map(function (p) {
       var opts = sizeOptions(p).map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + "</option>"; }).join("");
       var kind = p.kind || "adult";
-      var isKidOnly = kind === "kid";
-      var sizeLabelTxt = isKidOnly ? t(UI.size) + " (" + t(UI.kid) + ")" : t(UI.size);
-      var tag = p.tag ? '<span class="tag tag--lime">' + esc(t(p.tag)) + "</span>" : "";
-      var look = p.hasModels ? '<span class="product__look">' + esc(t(UI.look)) + "</span>" : "";
+      var sizeLabelTxt = kind === "kid" ? t(UI.size) + " (" + t(UI.kid) + ")" : t(UI.size);
+      var tag = p.tag ? '<span class="tag">' + esc(t(p.tag)) + "</span>" : "";
+      var lookTxt = t(p.hasModels ? UI.look : UI.view);
+      var ariaOpen = t(p.name) + " — " + lookTxt;
       return (
-        '<article class="product' + (p.wide ? " product--wide" : "") + '" data-id="' + esc(p.id) + '" data-cat="' + esc((p.cats || []).join(" ")) + '" tabindex="0" role="button" aria-label="' + esc(t(p.name) + " — " + t(UI.look)) + '"' + (currentCat !== "all" && (p.cats || []).indexOf(currentCat) === -1 ? " hidden" : "") + ">" +
-          '<div class="product__img' + (p.ball ? " product__img--ball" : "") + '"><img src="' + esc(p.img) + '" alt="' + esc(t(p.name)) + '" loading="lazy" width="800" height="800">' + tag + look + "</div>" +
-          "<h3>" + esc(t(p.name)) + "</h3>" +
-          '<p class="product__meta">' + esc(t(p.meta)) + "</p>" +
-          '<p class="product__price">' + priceHtml(p) + "</p>" +
-          '<div class="product__row">' +
-            '<label class="sr-only" for="size-' + esc(p.id) + '">' + esc(sizeLabelTxt) + "</label>" +
-            '<select class="product__size" id="size-' + esc(p.id) + '" data-size="' + esc(p.id) + '">' + opts + "</select>" +
-            '<button class="btn btn--lime btn--sm product__add" type="button" data-add="' + esc(p.id) + '">' + esc(t(UI.add)) + "</button>" +
+        '<article class="product' + (p.wide ? " product--wide" : "") + '" data-id="' + esc(p.id) + '" data-cat="' + esc((p.cats || []).join(" ")) + '">' +
+          '<button class="product__media' + (p.ball ? " product__media--ball" : "") + '" type="button" data-open="' + esc(p.id) + '" aria-label="' + esc(ariaOpen) + '">' +
+            '<img src="' + esc(p.img) + '" alt="' + esc(t(p.name)) + '" loading="lazy" width="800" height="800">' +
+            tag +
+            '<span class="product__look">' + esc(lookTxt) + ICO_ARROW + "</span>" +
+          "</button>" +
+          '<div class="product__body">' +
+            "<h3>" + esc(t(p.name)) + "</h3>" +
+            '<p class="product__meta">' + esc(t(p.meta)) + "</p>" +
+            '<p class="product__price">' + priceHtml(p) + "</p>" +
+            '<div class="product__row">' +
+              '<label class="sr-only" for="size-' + esc(p.id) + '">' + esc(t(UI.size) + " — " + t(p.name)) + "</label>" +
+              '<select class="product__size" id="size-' + esc(p.id) + '" data-size="' + esc(p.id) + '">' + opts + "</select>" +
+              '<button class="btn btn--lime btn--sm product__add" type="button" data-add="' + esc(p.id) + '">' + esc(t(UI.add)) + "</button>" +
+            "</div>" +
           "</div>" +
         "</article>"
       );
@@ -127,44 +153,42 @@
       var cats = (el.getAttribute("data-cat") || "").split(" ");
       el.hidden = !(cat === "all" || cats.indexOf(cat) !== -1);
     });
-    $$(".tab").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-cat") === cat ? "true" : "false"); });
+    $$(".tab").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-cat") === cat ? "true" : "false"); });
   }
 
   if (grid) {
     grid.addEventListener("click", function (e) {
-      var btn = e.target.closest("[data-add]");
-      if (btn) {
-        var id = btn.getAttribute("data-add");
+      var add = e.target.closest("[data-add]");
+      if (add) {
+        var id = add.getAttribute("data-add");
         var sel = grid.querySelector('select[data-size="' + id + '"]');
         addToCart(id, sel ? sel.value : "");
         return;
       }
-      // clic sur la carte (hors select et bouton) : ouvre le popup produit
-      if (e.target.closest("select, option")) return;
+      var open = e.target.closest("[data-open]");
+      if (open) { openProduct(open.getAttribute("data-open")); return; }
+      if (e.target.closest("select, option, label")) return;
       var card = e.target.closest(".product");
       if (card) openProduct(card.getAttribute("data-id"));
     });
-    grid.addEventListener("keydown", function (e) {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      var card = e.target.closest(".product");
-      if (!card || e.target.closest("select, button")) return;
-      e.preventDefault();
-      openProduct(card.getAttribute("data-id"));
-    });
   }
+
+  $$(".tab").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (b.getAttribute("aria-pressed") === "true") return;
+      applyFilter(b.getAttribute("data-cat"));
+      animateFilter();
+    });
+  });
 
   /* =========================================================
      POPUP PRODUIT + MODÈLES QUI GRANDISSENT
      ========================================================= */
-  var pmodal = $("#pmodal"), pmClose = $("#pmClose");
-  var pmModels = $("#pmModels"), pmImg = $("#pmImg"), pmControl = $("#pmControl");
-  var pmRange = $("#pmRange"), pmTicks = $("#pmTicks"), pmAge = $("#pmAge"), pmSize = $("#pmSize");
-  var pmName = $("#pmName"), pmMeta = $("#pmMeta"), pmPrice = $("#pmPrice");
-  var pmSizeSel = $("#pmSizeSel"), pmAdd = $("#pmAdd"), pmNote = $("#pmNote");
   var pmProduct = null;
   var pmModelImgs = [];
+  var pmLastFocus = null;
 
-  function pmIsOpen() { return pmodal && !pmodal.hidden; }
+  function pmIsOpen() { return !!(pmodal && !pmodal.hidden); }
 
   function pmPriceHtml() {
     if (!pmProduct) return "";
@@ -183,14 +207,18 @@
     var v = parseFloat(pmRange.value);
     if (isNaN(v)) v = 0;
     pmModelImgs.forEach(function (img, i) {
-      var o = clamp(1 - Math.abs(v - i), 0, 1);
-      img.style.opacity = String(o);
+      img.style.opacity = String(clamp(1 - Math.abs(v - i), 0, 1));
     });
     var idx = clamp(Math.round(v), 0, list.length - 1);
     var ar = lang === "ar";
     var m = list[idx];
     if (pmAge) pmAge.textContent = ar ? m.age.ar : m.age.fr;
-    if (pmSize) pmSize.textContent = (ar ? "المقاس " : "Taille ") + m.size + " · " + m.cm;
+    if (pmSize) pmSize.textContent = t(UI.modelSize) + " " + m.size + " · " + m.cm;
+    if (pmTicks) {
+      Array.prototype.forEach.call(pmTicks.children, function (el, i) {
+        el.classList.toggle("is-on", i === idx);
+      });
+    }
     pmRange.style.setProperty("--fill", clamp((v / (list.length - 1)) * 100, 0, 100) + "%");
     pmRange.setAttribute("aria-valuetext", (ar ? m.age.ar : m.age.fr) + ", " + m.cm);
     // propose la taille du modèle affiché
@@ -204,22 +232,23 @@
     if (!pmModels || !pmRange) return;
     var list = CFG.models || [];
     pmModels.innerHTML = list.map(function (m) {
-      return '<img class="pmodal__model" src="' + esc(m.img) + '" alt="" width="640" height="800">';
+      return '<img class="pmodal__model" src="' + esc(m.img) + '" alt="" width="640" height="800" decoding="async">';
     }).join("");
     pmModelImgs = $$(".pmodal__model", pmModels);
     pmRange.min = "0";
     pmRange.max = String(Math.max(0, list.length - 1));
-    // repères du curseur : une taille par modèle
     if (pmTicks) {
       pmTicks.innerHTML = list.map(function (m) {
-        return "<span>" + m.size + "</span>";
+        return "<span>" + esc(m.size) + "</span>";
       }).join("");
     }
   }
 
-  function openProduct(id) {
+  function openProduct(id, silent) {
     var p = findProduct(id);
     if (!p || !pmodal) return;
+    var wasOpen = pmIsOpen();
+    if (!wasOpen) pmLastFocus = document.activeElement;
     pmProduct = p;
     if (pmName) pmName.textContent = t(p.name);
     if (pmMeta) pmMeta.textContent = t(p.meta);
@@ -241,26 +270,42 @@
       updateModelSlider();
     }
     if (pmPrice) pmPrice.innerHTML = pmPriceHtml();
-    if (pmNote) {
-      pmNote.textContent = p.canPrint ? t(CFG.printing.text) : t(UI.note);
-    }
+    if (pmNote) pmNote.textContent = p.canPrint ? t(CFG.printing.text) : t(UI.note);
     pmodal.hidden = false;
+    closeMenu();
     document.body.style.overflow = "hidden";
-    if (pmClose) pmClose.focus();
+    if (!silent && !wasOpen) {
+      animateModalIn();
+      if (pmClose) pmClose.focus();
+    }
   }
 
   function closeProduct() {
     if (!pmIsOpen()) return;
     pmodal.hidden = true;
     pmProduct = null;
-    document.body.style.overflow = "";
+    if (!isMenuOpen() && !(cartEl && cartEl.classList.contains("is-open"))) document.body.style.overflow = "";
+    if (pmLastFocus && document.contains(pmLastFocus)) { try { pmLastFocus.focus(); } catch (e) {} }
+    pmLastFocus = null;
   }
 
   if (pmRange) pmRange.addEventListener("input", updateModelSlider);
   if (pmClose) pmClose.addEventListener("click", closeProduct);
-  if (pmodal) pmodal.addEventListener("click", function (e) {
-    if (e.target.closest("[data-pmclose]")) closeProduct();
-  });
+  if (pmodal) {
+    pmodal.addEventListener("click", function (e) {
+      if (e.target.closest("[data-pmclose]")) closeProduct();
+    });
+    pmodal.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab" || !pmIsOpen()) return;
+      var f = $$('button, [href], select, input, textarea, [tabindex]:not([tabindex="-1"])', pmodal).filter(function (el) {
+        return !el.hidden && !el.disabled && el.offsetParent !== null;
+      });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
   if (pmSizeSel) pmSizeSel.addEventListener("change", function () { if (pmPrice) pmPrice.innerHTML = pmPriceHtml(); });
   if (pmAdd) pmAdd.addEventListener("click", function () {
     if (!pmProduct) return;
@@ -268,21 +313,12 @@
     closeProduct();
     openCart();
   });
-  $$(".tab").forEach(function (b) {
-    b.addEventListener("click", function () { applyFilter(b.getAttribute("data-cat")); });
-  });
 
   /* =========================================================
      APERÇU MAILLOT FLOQUÉ
      ========================================================= */
-  var pvName = $("#pvName"), pvNumber = $("#pvNumber");
-  var pvNameText = $("#pvNameText"), pvNumText = $("#pvNumText"), pvBrand = $("#pvBrand");
-
   function cleanName(v) { return String(v || "").toUpperCase().replace(/[^A-Z0-9 .\-]/g, "").slice(0, CFG.printing.maxName || 10); }
-  function cleanNum(v) {
-    var n = String(v || "").replace(/[^0-9]/g, "").slice(0, 2);
-    return n;
-  }
+  function cleanNum(v) { return String(v || "").replace(/[^0-9]/g, "").slice(0, 2); }
   function updatePreview() {
     if (!pvNameText) return;
     var name = cleanName(pvName && pvName.value);
@@ -295,8 +331,7 @@
     pvNumText.setAttribute("opacity", num ? "1" : ".28");
   }
   if (pvName) pvName.addEventListener("input", updatePreview);
-  if (pvNumber) pvNumber.addEventListener("input", updatePreview);
-  var pvAdd = $("#pvAdd");
+  if (pvNumber) pvNumber.addEventListener("input", function () { updatePreview(); animatePrint(); });
   if (pvAdd) pvAdd.addEventListener("click", function () {
     var name = cleanName(pvName.value);
     var num = cleanNum(pvNumber.value);
@@ -324,8 +359,7 @@
     }).join("");
   }
 
-  var finderCm = $("#finderCm"), finderSize = $("#finderSize"), finderNote = $("#finderNote");
-  function runFinder() {
+  function runFinder(animate) {
     if (!finderCm) return;
     var v = parseFloat(finderCm.value);
     if (isNaN(v) || v < 80 || v > 220) {
@@ -336,31 +370,18 @@
     var row = CFG.sizeFinder.filter(function (r) { return v <= r.max; })[0] || CFG.sizeFinder[CFG.sizeFinder.length - 1];
     finderSize.textContent = row.size;
     finderNote.textContent = t(UI.finderFor) + " " + v + " cm · " + t(row.label);
+    if (animate) animateFinder();
   }
-  if (finderCm) finderCm.addEventListener("input", runFinder);
+  if (finderCm) finderCm.addEventListener("input", function () { runFinder(true); });
 
   /* =========================================================
-     AVIS + FAQ
+     FAQ
      ========================================================= */
-  function renderReviews() {
-    var box = $("#reviews");
-    if (!box) return;
-    var tag = lang === "ar" ? "مثال" : "Exemple";
-    box.innerHTML = CFG.reviews.map(function (r) {
-      return '<article class="review" style="position:relative">' +
-        '<span class="review__tag">' + tag + "</span>" +
-        '<span class="review__stars" aria-hidden="true">★★★★★</span>' +
-        '<p class="review__text">“' + esc(t(r.text)) + '”</p>' +
-        '<p class="review__who"><b>' + esc(r.name) + "</b> · " + esc(t(r.city)) + "</p>" +
-      "</article>";
-    }).join("");
-  }
-
   function renderFaq() {
     var box = $("#faqList");
     if (!box) return;
     box.innerHTML = CFG.faq.map(function (f) {
-      return '<details class="faq__item"><summary>' + esc(t(f.q)) + '</summary><p class="faq__a">' + esc(t(f.a)) + "</p></details>";
+      return '<details class="faq__item"><summary><span>' + esc(t(f.q)) + '</span><span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__a">' + esc(t(f.a)) + "</p></details>";
     }).join("");
   }
 
@@ -374,12 +395,10 @@
   function saveCart() {
     try { localStorage.setItem(STORAGE_CART, JSON.stringify(cart)); } catch (e) {}
   }
-
   function findProduct(id) {
     for (var i = 0; i < CFG.products.length; i++) if (CFG.products[i].id === id) return CFG.products[i];
     return null;
   }
-
   function addToCart(id, size) {
     var p = findProduct(id);
     if (!p) return;
@@ -389,7 +408,6 @@
     cart.push({ id: id, size: size, qty: 1 });
     saveCart(); renderCart(); toast(t(UI.added));
   }
-
   function lineLabel(it) {
     if (it.id === "__print__") {
       var parts = [];
@@ -407,7 +425,8 @@
   }
   function lineSize(it) {
     if (it.id === "__print__") return "";
-    if (!it.size || (findProduct(it.id) && findProduct(it.id).kind === "one")) return "";
+    var p = findProduct(it.id);
+    if (!it.size || (p && p.kind === "one")) return "";
     return t(UI.size) + " " + it.size;
   }
   function lineImg(it) {
@@ -415,12 +434,8 @@
     var p = findProduct(it.id);
     return p ? p.img : "";
   }
-  function cartTotal() {
-    return cart.reduce(function (s, it) { return s + linePrice(it) * it.qty; }, 0);
-  }
-  function cartCount() {
-    return cart.reduce(function (s, it) { return s + it.qty; }, 0);
-  }
+  function cartTotal() { return cart.reduce(function (s, it) { return s + linePrice(it) * it.qty; }, 0); }
+  function cartCount() { return cart.reduce(function (s, it) { return s + it.qty; }, 0); }
 
   function renderCart() {
     var box = $("#cartItems");
@@ -440,7 +455,7 @@
               '<p class="cart-item__name">' + esc(lineLabel(it)) + "</p>" +
               '<p class="cart-item__meta">' + esc(meta || " ") + "</p>" +
               '<div class="cart-item__qty">' +
-                '<button type="button" data-qty="-1" data-i="' + i + '" aria-label="-">−</button>' +
+                '<button type="button" data-qty="-1" data-i="' + i + '" aria-label="−">−</button>' +
                 "<span>" + it.qty + "</span>" +
                 '<button type="button" data-qty="1" data-i="' + i + '" aria-label="+">+</button>' +
               "</div>" +
@@ -474,9 +489,11 @@
   }
 
   /* ---------- tiroir panier ---------- */
-  var cartEl = $("#cart"), overlay = $("#cartOverlay");
+  function cartIsOpen() { return !!(cartEl && cartEl.classList.contains("is-open")); }
   function openCart() {
     if (!cartEl) return;
+    closeMenu();
+    cartEl.inert = false;
     cartEl.classList.add("is-open");
     cartEl.setAttribute("aria-hidden", "false");
     if (overlay) overlay.hidden = false;
@@ -486,17 +503,68 @@
     if (!cartEl) return;
     cartEl.classList.remove("is-open");
     cartEl.setAttribute("aria-hidden", "true");
+    cartEl.inert = true;
     if (overlay) overlay.hidden = true;
-    document.body.style.overflow = "";
+    if (!isMenuOpen() && !pmIsOpen()) document.body.style.overflow = "";
   }
-  var cartBtn = $("#cartBtn"), cartClose = $("#cartClose"), cartClear = $("#cartClear");
+  if (cartEl) cartEl.inert = true;
   if (cartBtn) cartBtn.addEventListener("click", openCart);
   if (cartClose) cartClose.addEventListener("click", closeCart);
   if (overlay) overlay.addEventListener("click", closeCart);
   if (cartClear) cartClear.addEventListener("click", function () { cart = []; saveCart(); renderCart(); });
+
+  /* ---------- menu mobile ---------- */
+  function isMenuOpen() { return !!(mobileNav && !mobileNav.hidden); }
+  function closeMenu() {
+    if (!isMenuOpen()) return;
+    mobileNav.hidden = true;
+    if (menuBtn) {
+      menuBtn.classList.remove("is-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+      menuBtn.setAttribute("aria-label", t(UI.menuOpen));
+    }
+    if (!cartIsOpen() && !pmIsOpen()) document.body.style.overflow = "";
+  }
+  function openMenu() {
+    if (!mobileNav || !menuBtn) return;
+    if (cartIsOpen()) closeCart();
+    if (pmIsOpen()) closeProduct();
+    mobileNav.hidden = false;
+    menuBtn.classList.add("is-open");
+    menuBtn.setAttribute("aria-expanded", "true");
+    menuBtn.setAttribute("aria-label", t(UI.menuClose));
+    document.body.style.overflow = "hidden";
+  }
+  if (menuBtn && mobileNav) {
+    menuBtn.addEventListener("click", function () { if (isMenuOpen()) closeMenu(); else openMenu(); });
+    $$("a", mobileNav).forEach(function (a) { a.addEventListener("click", closeMenu); });
+  }
+  window.addEventListener("resize", function () { if (window.innerWidth > 1080) closeMenu(); });
+
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { closeCart(); if (typeof closeProduct === "function") closeProduct(); }
+    if (e.key !== "Escape") return;
+    if (isMenuOpen()) closeMenu();
+    if (cartIsOpen()) closeCart();
+    if (pmIsOpen()) closeProduct();
   });
+
+  var agencyEl = $("#agencyBtn"), contactSec = $("#contact");
+  function updateAgency() {
+    if (!agencyEl) return;
+    var doc = document.documentElement;
+    var nearBottom = (window.scrollY + window.innerHeight) >= (doc.scrollHeight - 150);
+    var contactInView = !!(contactSec && contactSec.getBoundingClientRect().top < window.innerHeight - 60);
+    agencyEl.classList.toggle("is-visible", window.scrollY > 380 && !nearBottom && !contactInView);
+  }
+  if (head || agencyEl) {
+    var onScroll = function () {
+      if (head) head.classList.toggle("is-scrolled", window.scrollY > 8);
+      updateAgency();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", updateAgency);
+    onScroll();
+  }
 
   /* =========================================================
      MESSAGE WHATSAPP
@@ -505,7 +573,6 @@
     var list = cart;
     var total = cartTotal();
     if (sample || !list.length) {
-      // message d'exemple quand le panier est vide
       var p = CFG.products[0];
       list = [{ id: p.id, size: "M", qty: 1 }];
       total = priceFor(p, "M");
@@ -513,7 +580,7 @@
     }
     var lines = [];
     if (lang === "ar") {
-      lines.push("السلام، بغيت نطلب من KORA CLUB:");
+      lines.push("السلام، بغيت نطلب من \u2066KORA CLUB:\u2069");
       list.forEach(function (it) {
         var bits = [it.qty + " × " + lineLabel(it)];
         if (lineSize(it)) bits.push("(" + lineSize(it) + ")");
@@ -549,7 +616,6 @@
   /* =========================================================
      TOAST
      ========================================================= */
-  var toastEl = $("#toast"), toastTimer = null;
   function toast(text) {
     if (!toastEl) return;
     toastEl.textContent = text;
@@ -561,20 +627,24 @@
   /* =========================================================
      LIENS DE LA CONFIG
      ========================================================= */
+  var DESC = {
+    fr: "KORA CLUB à Fès : maillots et kits enfant et adulte du 4 ans au XXL. Floquage nom + numéro 30 DH en 24 h à Fès, livraison 24-48 h partout au Maroc, échange gratuit 7 jours, paiement à la livraison.",
+    ar: "KORA CLUB في فاس: قمصان وكيتات للدرّي والكبار من 4 سنين حتى XXL. الطباعة 30 درهم في 24 ساعة بفاس، التوصيل 24-48 ساعة لجميع المدن، تبديل مجاني في 7 أيام، والخلاص عند التوصيل."
+  };
   function applyConfig() {
     var phone = $("#infoPhone"); if (phone) phone.textContent = CFG.contact.whatsappLocal;
     var waName = $("#waName"); if (waName) waName.textContent = CFG.brand.name;
-    var links = { linkInsta: CFG.social.instagram, linkTiktok: CFG.social.tiktok, linkMaps: CFG.social.maps };
-    Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) el.href = links[id]; });
     var agency = $("#agencyBtn"); if (agency) agency.href = agencyLink();
+    var footAgency = $("#footAgency"); if (footAgency) footAgency.href = agencyLink();
+    var menuAgency = $("#menuAgency"); if (menuAgency) menuAgency.href = agencyLink();
     var title = document.querySelector("title");
     if (title) title.textContent = CFG.brand.name + " — " + t(CFG.brand.tagline);
+    if (metaDesc) metaDesc.setAttribute("content", DESC[lang]);
   }
 
   /* =========================================================
      LANGUE
      ========================================================= */
-  var langBtn = $("#lang");
   function applyLang(next) {
     lang = next === "ar" ? "ar" : "fr";
     var ar = lang === "ar";
@@ -582,56 +652,169 @@
     html.dir = ar ? "rtl" : "ltr";
     $$("[data-fr]").forEach(function (el) {
       var txt = ar ? el.getAttribute("data-ar") : el.getAttribute("data-fr");
-      if (txt) el.textContent = txt;
+      if (txt != null) el.textContent = txt;
+    });
+    $$("[data-fr-html]").forEach(function (el) {
+      var h = ar ? el.getAttribute("data-ar-html") : el.getAttribute("data-fr-html");
+      if (h != null) el.innerHTML = h;
+    });
+    $$("[data-aria-fr]").forEach(function (el) {
+      var a = ar ? el.getAttribute("data-aria-ar") : el.getAttribute("data-aria-fr");
+      if (a) el.setAttribute("aria-label", a);
     });
     if (langBtn) {
       langBtn.textContent = ar ? "FR" : "AR";
-      langBtn.setAttribute("aria-label", ar ? "Passer en français" : "التحويل إلى العربية");
+      langBtn.setAttribute("aria-label", ar ? UI.langToFr.fr : UI.langToAr.ar);
     }
     try { localStorage.setItem(STORAGE_LANG, lang); } catch (e) {}
     // re-rendu de tout ce qui vient de settings.js
     renderProducts(); applyFilter(currentCat);
-    updatePreview(); renderSizeTable(); runFinder(); renderReviews(); renderFaq();
+    updatePreview(); renderSizeTable(); runFinder(false); renderFaq();
     renderCart(); applyConfig();
-    // popup produit ouvert : on rafraîchit les textes sans perdre la position du curseur
+    // popup produit ouvert : on rafraîchit les textes sans perdre le curseur
     if (pmIsOpen() && pmProduct) {
       var openId = pmProduct.id;
       var v = pmRange ? parseFloat(pmRange.value) : 0;
-      openProduct(openId);
+      openProduct(openId, true);
       if (pmRange && !isNaN(v)) { pmRange.value = String(v); updateModelSlider(); }
     }
-    var wa_title = $(".wa__title");
-    if (wa_title) wa_title.textContent = ar ? "هادا هو الرسالة اللي كيتوصل بيها المتجر" : "Aperçu du message reçu par la boutique";
     var bubble = $(".wa__bubble");
     if (bubble) bubble.dir = ar ? "rtl" : "ltr";
+    closeMenu();
+    refreshMotion();
   }
   if (langBtn) langBtn.addEventListener("click", function () { applyLang(lang === "ar" ? "fr" : "ar"); });
 
   /* =========================================================
-     APPARITION DOUCE
+     MOUVEMENT (GSAP + ScrollTrigger)
      ========================================================= */
-  function reveal() {
-    if (!("IntersectionObserver" in window)) return;
-    var targets = $$(".sec-head, .product, .review, .faq__item, .guide > div, .preview__grid > div, .infos__grid > div");
-    targets.forEach(function (el) {
-      if (el.dataset.revealed) return;
-      el.dataset.revealed = "1";
-      el.style.opacity = "0";
-      el.style.transform = "translateY(18px)";
-      el.style.transition = "opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1)";
+  var motionMM = null;
+
+  function fallbackReveal() {
+    if (STLib) {
+      try { STLib.getAll().forEach(function (st) { st.kill(); }); } catch (e) {}
+    }
+    if (gsapLib) {
+      try { gsapLib.set(".product, .story__row, .rule, .faq__item, .size-table__row, .size-table__head, .finder, .offerbar, .preview__stage, .wa, .infos__list li, .tabs, .sec-head > *, .story__head > *, .stage__cell, .stage__img, .sticker, .stage__cap, .hero__line-in, .hero__lead, .hero__proof li, .hero__cta > *, .hero__hint", { clearProps: "opacity,visibility,transform,clipPath" }); } catch (e) {}
+    }
+  }
+
+  function animateModalIn() {
+    if (!gsapLib || reduceMotion.matches) return;
+    if (pmBackdrop) gsapLib.fromTo(pmBackdrop, { autoAlpha: 0 }, { autoAlpha: 1, duration: .22, ease: "power2.out", overwrite: true, clearProps: "opacity,visibility" });
+    if (pmPanel) gsapLib.fromTo(pmPanel, { autoAlpha: 0, y: 22, scale: .985 }, { autoAlpha: 1, y: 0, scale: 1, duration: .4, ease: "power3.out", overwrite: true, clearProps: "transform,opacity,visibility" });
+  }
+
+  function animateFilter() {
+    if (!gsapLib || reduceMotion.matches) return;
+    var vis = $$(".grid-products .product").filter(function (el) { return !el.hidden; });
+    if (!vis.length) return;
+    gsapLib.fromTo(vis, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .35, stagger: .045, ease: "power2.out", overwrite: true, clearProps: "transform" });
+  }
+
+  function animateFinder() {
+    if (!gsapLib || reduceMotion.matches || !finderSize) return;
+    gsapLib.fromTo(finderSize, { scale: .82, autoAlpha: .25 }, {
+      scale: 1, autoAlpha: 1, duration: .3, ease: "back.out(1.7)", overwrite: true,
+      transformOrigin: html.dir === "rtl" ? "right center" : "left center", clearProps: "transform,opacity,visibility"
     });
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.style.opacity = "1";
-        entry.target.style.transform = "none";
-        io.unobserve(entry.target);
+  }
+
+  function animatePrint() {
+    if (!gsapLib || reduceMotion.matches || !pvNumText) return;
+    gsapLib.fromTo(pvNumText, { scale: 1.07 }, { scale: 1, duration: .25, ease: "power3.out", transformOrigin: "50% 50%", overwrite: true, clearProps: "transform" });
+  }
+
+  function fromOnScroll(targets, fromVars, trigger, start) {
+    var els = typeof targets === "string" ? $$(targets) : targets;
+    if (!els.length) return;
+    var vars = { autoAlpha: 0, y: 26, duration: .65, ease: "power3.out", stagger: .07 };
+    if (fromVars) Object.keys(fromVars).forEach(function (k) { vars[k] = fromVars[k]; });
+    vars.scrollTrigger = { trigger: trigger || els[0], start: start || "top 82%", once: true };
+    gsapLib.from(els, vars);
+  }
+
+  function setupScrollAnimations() {
+    /* 1. Entrée du héros : une seule timeline, ease-out marqué. */
+    var tl = gsapLib.timeline({ defaults: { ease: "power4.out" } });
+    tl.from(".hero__line-in", { yPercent: 112, duration: 1.05, stagger: .09 }, 0)
+      .from(".hero__lead", { y: 22, autoAlpha: 0, duration: .6, ease: "power3.out" }, .35)
+      .from(".hero__proof li", { y: 14, autoAlpha: 0, duration: .45, stagger: .06, ease: "power3.out" }, .5)
+      .from(".hero__cta > *", { y: 16, autoAlpha: 0, duration: .5, stagger: .08, ease: "power3.out" }, .6)
+      .from(".hero__hint", { autoAlpha: 0, duration: .5, ease: "power3.out" }, .78)
+      .from(".stage__cell", { clipPath: "inset(100% 0% 0% 0%)", duration: 1.05, stagger: .1, ease: "power4.out" }, .1)
+      .from(".stage__img", { scale: 1.12, duration: 1.5, stagger: .1, ease: "power3.out" }, .1)
+      .from(".sticker", { scale: .55, rotation: "-=16", autoAlpha: 0, duration: .55, ease: "back.out(1.8)" }, .78)
+      .from(".stage__cap", { y: 12, autoAlpha: 0, duration: .4, stagger: .07, ease: "power3.out" }, .9);
+
+    /* 2. Histoire : titre à gauche, lignes à droite. */
+    fromOnScroll(".story__head > *", { y: 28, stagger: .08 }, ".story", "top 80%");
+    fromOnScroll(".story__row", { y: 22, stagger: .09 }, ".story__rows", "top 84%");
+    fromOnScroll(".offerbar", { y: 26, scale: .985 }, ".offerbar", "top 88%");
+
+    /* 3. Boutique : cartes en batch, une seule fois. */
+    fromOnScroll(".shop .sec-head > *", { y: 26, stagger: .08 }, ".shop", "top 78%");
+    fromOnScroll(".shop .tabs", { y: 14 }, ".shop .tabs", "top 88%");
+    var prods = $$(".product");
+    if (prods.length) {
+      gsapLib.set(prods, { autoAlpha: 0, y: 28 });
+      if (STLib) {
+        STLib.batch(prods, {
+          start: "top 88%",
+          once: true,
+          onEnter: function (batch) {
+            gsapLib.to(batch, { autoAlpha: 1, y: 0, duration: .6, stagger: .07, ease: "power3.out", overwrite: true, clearProps: "transform" });
+          }
+        });
+      } else {
+        gsapLib.to(prods, { autoAlpha: 1, y: 0, duration: .5, stagger: .06, clearProps: "transform" });
+      }
+    }
+
+    /* 4. Floquage : le maillot monte, puis dérive doucement au scroll. */
+    fromOnScroll(".preview__type > *", { y: 24, stagger: .07 }, ".preview", "top 78%");
+    fromOnScroll(".preview__stage", { y: 48, scale: .975, duration: .85 }, ".preview", "top 80%");
+    if (STLib) {
+      gsapLib.to(".shirt", {
+        y: -16, ease: "none",
+        scrollTrigger: { trigger: ".preview__stage", start: "top bottom", end: "bottom top", scrub: true }
       });
-    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
-    targets.forEach(function (el) { io.observe(el); });
+    }
+
+    /* 5. Tailles : lignes du tableau + chercheur. */
+    fromOnScroll(".size-table__head, .size-table__row", { x: html.dir === "rtl" ? 18 : -18, y: 0, duration: .42, stagger: .03 }, ".size-table", "top 84%");
+    fromOnScroll(".finder", { y: 30, scale: .99 }, ".finder", "top 86%");
+
+    /* 6. Règles, FAQ, contact. */
+    fromOnScroll(".rule", { y: 24, stagger: .08 }, ".rules", "top 84%");
+    fromOnScroll(".faq__item", { y: 18, stagger: .06 }, ".faq__list", "top 84%");
+    fromOnScroll(".infos__list li", { y: 14, stagger: .05 }, ".infos__list", "top 84%");
+    fromOnScroll(".wa", { y: 30, scale: .985, duration: .7 }, ".wa", "top 84%");
+
+    // Recalcule après le chargement des polices et des images.
+    var refresh = function () { try { STLib.refresh(); } catch (e) {} };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(refresh, 60); });
+    window.addEventListener("load", function () { setTimeout(refresh, 60); });
+  }
+
+  function initMotion() {
+    if (!gsapLib || !STLib) return;
+    try {
+      gsapLib.registerPlugin(STLib);
+      gsapLib.defaults({ ease: "power3.out", duration: .6 });
+      motionMM = gsapLib.matchMedia();
+      motionMM.add("(prefers-reduced-motion: no-preference)", function () {
+        try { setupScrollAnimations(); } catch (err) { fallbackReveal(); }
+      });
+    } catch (e) { fallbackReveal(); }
+  }
+
+  function refreshMotion() {
+    if (!STLib) return;
+    setTimeout(function () { try { STLib.refresh(); } catch (e) {} }, 120);
   }
 
   /* ---------- démarrage ---------- */
   applyLang(lang);
-  reveal();
+  initMotion();
 })();
